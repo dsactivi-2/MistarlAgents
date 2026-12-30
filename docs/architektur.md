@@ -33,7 +33,7 @@ Git-Branch `main`. `pyproject.toml` erfordert `mistralai-agents>=1.1.0rc11`.
 main.py                 # Entrypoint: lädt die aktive Agenten-Definition (`agent`)
 agents/                 # ein Modul pro Agenten-Typ (coding, review, research, ...)
 config/                 # pro Repo/Agent: ausfüllbare Konfiguration (Instructions, Tools, Rechte)
-scripts/bootstrap.py    # Voraussetzungen- und Abhängigkeits-Check, Installation nach Bestätigung
+scripts/bootstrap.py    # interaktiver Wizard: Auswahl, Vorschau/Bestätigung, Generierung + Check
 docs/                   # plan.md, architektur.md, runbook.md
 ```
 
@@ -109,3 +109,28 @@ https://docs.mistral.ai/studio/agents/examples/pr-reviewer
   Tool-Calls, Latenz, Token-Verbrauch, Fehler – pro Agent und Turn.
 - **Quellen (Abruf 2026-12-30):** https://docs.mistral.ai/studio/observability ·
   https://docs.mistral.ai/resources/observability-integrations · https://langfuse.com/docs
+
+## 8. Wizard-Konzept (Phase 2, konzipiert 2026-12-30)
+
+Ein Befehl startet einen interaktiven Wizard nach dem Muster des offiziellen
+`mistral agents init` (Quelle: https://docs.mistral.ai/studio/agents/getting-started/quickstart).
+
+**Ablauf:** 1) Agenten-Typ wählen → 2) Tools wählen → 3) Skills wählen → 4) Zielumgebung
+wählen (Mac lokal / VPS `serve` / Console `deploy`) → 5) Zusammenfassung aller
+generierten Dateien zur Bestätigung → 6) Generierung, Abhängigkeits-Check und
+Installation fehlender Pakete.
+
+**Umfang (vom Nutzer ausgewählt):**
+- **Grundkonzept:** interaktive Auswahl + Bestätigung + direkte Installation.
+- **Sicherheit & Validierung:** Datei-Vorschau vor dem Schreiben, automatischer
+  Syntax-/Import-Check danach, Überschreib-Schutz für bestehende Configs.
+- **Secrets & Rechte-Presets:** Der Wizard fragt keine Keys ab und zeigt keine;
+  Hinweise auf `.env` (gitignored). Rechte-Presets nach PR-Reviewer-Muster
+  (read-only vs. Approvals für Schreibzugriffe).
+- **Update-Modus:** Tools/Skills später zur bestehenden Agenten-Config hinzufügen.
+
+**Grenzen:** Bei Zielumgebung VPS/Console bereitet der Wizard alles vor und gibt die
+exakten Folge-Befehle aus – deployen selbst erfordert Credentials und eine gesonderte
+Kosten-Freigabe. **Nicht eingeplant** (vom Nutzer abgewählt): Test-Grundgerüst und
+nicht-interaktiver Modus. Fragelogik, Presets und Flag-Namen werden bei der Umsetzung
+festgelegt.

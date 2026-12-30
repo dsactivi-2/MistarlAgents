@@ -34,6 +34,11 @@ entstehen (Priorität in dieser Reihenfolge besprochen):
 - **Telemetrie = Langfuse** (2026-12-30 entschieden): OpenTelemetry-nativ, Cloud
   kostenlos oder self-hosted. Mistral-eigene Studio-Traces sind laut Doku nur im
   Enterprise-Tier verfügbar und daher nicht Standard.
+- **Interaktiver Wizard** (2026-12-30 konzipiert, Details in `architektur.md` Abschnitt 8):
+  ein Befehl, Auswahl von Agent/Tools/Skills/Zielumgebung, Zusammenfassung zur
+  Bestätigung, dann Generierung und Installation. Umfang: Grundkonzept, Sicherheit &
+  Validierung, Secrets & Rechte-Presets, Update-Modus. Bewusst nicht eingeplant:
+  Test-Grundgerüst und nicht-interaktiver Modus (vom Nutzer abgewählt).
 - **Kostenpflichtige Schritte** (echte API-Nutzung in Produktion, `serve`/`deploy`)
   nur nach **gesonderter Freigabe**.
 
@@ -42,7 +47,7 @@ entstehen (Priorität in dieser Reihenfolge besprochen):
 | Phase | Inhalt | Betriebsart | Kosten | Status |
 |---|---|---|---|---|
 | 1 – Fundament | Projektstruktur, Chat-/Tool-Agent in `main.py`, Doku (Plan, Architektur, Runbook) | lokal im Prozess (Mac) | keine Infrastruktur | **umgesetzt** |
-| 2 – Lokale Agenten + Scaffold | Coding-, Test-, Review-, Research-Agent mit Sandbox; Agenten-Templates + `config/` zum Ausfüllen; `scripts/bootstrap.py` (Abhängigkeits-Check, Installation nach Bestätigung); Langfuse-Telemetrie | lokal (Mac) | keine Infrastruktur (Langfuse Cloud mit kostenlosem Einstieg) | offen |
+| 2 – Lokale Agenten + Scaffold | Coding-, Test-, Review-, Research-Agent mit Sandbox; Agenten-Templates + `config/`; interaktiver Wizard `scripts/bootstrap.py` (Auswahl Agent/Tools/Skills/Umgebung, Bestätigung, Abhängigkeits-Check + Installation); Langfuse-Telemetrie | lokal (Mac) | keine Infrastruktur (Langfuse Cloud mit kostenlosem Einstieg) | offen |
 | 3 – Multi-Agent | Subagents, QA-Swarm-Konzept | lokal (Mac) | keine Infrastruktur | offen |
 | 4 – Produktion | Always-on-Bot, Research-Agent u. a. auf VPS/Console gemäß Topologie (Abschnitt 4), GitHub-Action-PR-Reviewer | `serve` (VPS/Mac) / `deploy` (Console) / GitHub Actions | **API-Kosten, gesonderte Freigabe** | offen |
 
@@ -93,6 +98,9 @@ https://docs.mistral.ai/studio/agents/examples/pr-reviewer
   beeinflusst das Runbook für `agents serve` auf dem VPS.
 - **Langfuse-Zugang:** Account (Cloud kostenlos oder Self-hosted) und API-Keys sind
   vor Phase 2 einzurichten; Keys kommen in `.env` (niemals committen).
+- **Wizard-Details:** Fragelogik, Presets und Flag-Namen werden bei der Umsetzung in
+  Phase 2 festgelegt; Zielumgebungen VPS/Console werden nur vorbereitet (Folge-Befehle
+  ausgeben), nicht deployt.
 - **Review-Agent: Zielumgebung offen** – GitHub Actions (offizielles Muster) oder
   deployter Agent via Webhook; Entscheidung in Phase 4.
 - **Phase 4 Voraussetzungen** (erst bei Freigabe prüfen): `MISTRAL_API_KEY` mit

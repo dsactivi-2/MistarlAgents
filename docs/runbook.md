@@ -70,14 +70,19 @@ kostenpflichtig – vor dem ersten echten Lauf kurz ankündigen.
 | CLI findet den Agenten nicht | Modul-Attribut muss `agent` heißen und in `main.py` liegen |
 | Tool wird nicht aufgerufen | Docstring/Typhinweise des Tools prüfen; Frage präziser stellen |
 
-## 6. Scaffold-Skript und Langfuse (geplant für Phase 2, noch nicht vorhanden)
+## 6. Wizard-Skript und Langfuse (geplant für Phase 2, noch nicht vorhanden)
 
-**Bootstrap-Skript** (Abhängigkeits-Check + Installation nach Bestätigung):
+**Interaktiver Wizard** (Agent/Tools/Skills/Umgebung wählen, bestätigen, installieren):
 ```bash
-uv run python scripts/bootstrap.py          # Dry-Run: prüft nur, installiert nichts
-uv run python scripts/bootstrap.py --yes    # installiert Fehlendes nach Bestätigung
+uv run python scripts/bootstrap.py          # startet den Wizard
 ```
-- Prüft Python ≥ 3.12, uv und installierte Pakete gegen die Soll-Liste; idempotent.
+- Ablauf: Agenten-Typ → Tools → Skills → Zielumgebung (Mac/VPS/Console) → Zusammenfassung
+  zur Bestätigung → Generierung mit Datei-Vorschau, danach automatischer Syntax-/Import-Check.
+- Installiert fehlende Abhängigkeiten erst nach Bestätigung; bestehende Configs werden
+  nicht überschrieben. Update-Modus zum nachträglichen Ergänzen von Tools/Skills ist
+  eingeplant (Flag-Namen werden bei der Umsetzung festgelegt).
+- Bei Zielumgebung VPS/Console gibt der Wizard die Folge-Befehle aus; deployen selbst
+  bleibt ein separater, freizugebender Schritt. Keys werden nie abgefragt – nur `.env`-Hinweise.
 
 **Langfuse-Anbindung** (Telemetrie, entschieden 2026-12-30):
 ```bash
