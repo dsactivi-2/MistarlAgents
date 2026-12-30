@@ -1,0 +1,19 @@
+[project]
+name = "my-agent"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "dsactivi-2", email = "dsactivi@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "mistralai-agents>=1.1.0rc11",
+]
+
+[project.scripts]
+my-agent = "my_agent:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
