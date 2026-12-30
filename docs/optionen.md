@@ -34,22 +34,22 @@ Stand: 2026-12-30 · Zum **gemeinsamen Durchgehen** mit dem Nutzer
 | Einstellung | Aktueller Stand | Empfehlung / Status |
 |---|---|---|
 | Python-Version | 3.12 (`.python-version`) | ✅ gepinnt; 💡 **nicht** auf 3.15 heben – SDK unterstützt laut Doku 3.12–3.14 |
-| SDK-Version (`pyproject.toml`) | `mistralai-agents>=1.1.0rc11` | 💡 auf `>=1.2.1,<1.3` umstellen (Doku-Empfehlung für manuelle Installationen; Schutz vor Breaking Changes in Public Preview) ❓ |
+| SDK-Version (`pyproject.toml`) | `mistralai-agents>=1.2.1,<1.3` | ✅ umgestellt (PR #3); installierte Version bleibt 1.2.1 |
 
 ### 2.3 GitHub-Repo (`dsactivi-2/MistarlAgents`)
 
 | Einstellung | Aktueller Stand | Empfehlung / Status |
 |---|---|---|
 | Branch Protection `main` | ✅ aktiv: PR-Pflicht, 0 Approvals, kein Force-Push, kein Löschen, gilt für Admins | ✅ entschieden (2026-12-30) |
-| Repo-Sichtbarkeit | **öffentlich** | ❓ 💡 auf **privat** umstellen erwägen – persönliches Experimentier-Repo, Code wäre sonst für alle sichtbar |
+| Repo-Sichtbarkeit | **öffentlich** | ❓ 💡 privat wäre datenschutzfreundlicher – **aber:** Im GitHub-Free-Plan gibt es Branch Protection/Rulesets nur für öffentliche Repos. Privat stellen würde den bestehenden Schutz aufheben (Details in Abschnitt 4). |
 | Renovate (Dependency-Bot) | ✅ deaktiviert (Onboarding-PR #1 geschlossen) | 💡 vorerst aus lassen; bei Bedarf mit `renovate.json` reaktivieren, die Python-Updates ignoriert und die SDK pinnt |
 
 ## 3. Automatisierungsoptionen
 
 | Option | Was sie tut | Empfehlung | Status |
 |---|---|---|---|
-| **CI-Checks bei PRs** | GitHub Action prüft jeden PR automatisch (Syntax-/Import-Check von `main.py`) | 💡 früh einrichten (Phase 2) – fängt Fehler vor dem Merge ab | ❓ |
-| **Pre-commit Hooks** | lokale Prüfungen vor jedem Commit (z. B. Secrets-Scan, Formatierung) | 💡 empfehlen – verhindert z. B. versehentliche `.env`-Commits | ❓ |
+| **CI-Checks bei PRs** | GitHub Action „Prüfungen (Mac)" prüft jeden PR (Syntax-/Import-Check, zizmor-sauber) | ✅ früh eingerichtet – fängt Fehler vor dem Merge ab | ✅ aktiv (seit PR #2) |
+| **Pre-commit Hooks** | lokale Prüfungen vor jedem Commit (Whitespace, YAML, Private Keys, detect-secrets) | 💡 verhindert z. B. versehentliche `.env`-Commits | 🔄 in PR #3 |
 | **Renovate** | automatische Dependency-Update-PRs | vorerst aus; nur mit Schutz-Config wieder an (siehe 2.3) | ✅ aus |
 | **PR-Review-Agent** | Agent reviewed Pull Requests (GitHub Action) | Phase 4, nach offiziellem Muster (read-only, keine Secrets im PR-Code) | ❓ |
 | **Auto-Fix/Auto-Merge für PRs** | Assistent beobachtet PRs und behebt Fehler selbstständig | ❓ optional später; nur mit klaren Leitplanken | ❓ |
@@ -57,12 +57,12 @@ Stand: 2026-12-30 · Zum **gemeinsamen Durchgehen** mit dem Nutzer
 
 ## 4. Offene Entscheidungen – Vorschlag für unser Durchgehen
 
-1. **Repo auf privat umstellen?** 💡 Empfehlung: ja (persönliches Projekt).
-2. **SDK-Pinning auf `>=1.2.1,<1.3` umstellen?** 💡 Empfehlung: ja (Public Preview).
-3. **CI-Check bei PRs einrichten?** 💡 Empfehlung: ja, kleiner Syntax-/Import-Check in Phase 2.
-4. **Pre-commit Hooks einrichten?** 💡 Empfehlung: ja (Secrets-Schutz).
-5. **Renovate mit Schutz-Config reaktivieren?** 💡 Empfehlung: nein, vorerst aus.
-6. **Auto-Fix/Auto-Merge nutzen?** 💡 Empfehlung: später, erst wenn der Workflow sitzt.
+1. **Repo auf privat umstellen?** ❓ Offen – **Achtung:** Im GitHub-Free-Plan gibt es Branch Protection/Rulesets nur für **öffentliche** Repos. Privat stellen würde den bestehenden Schutz (Ruleset „main-schutz" + Branch Protection) aufheben. Optionen: öffentlich bleiben · privat ohne Schutz · GitHub Pro (kostenpflichtig) für beides.
+2. **SDK-Pinning auf `>=1.2.1,<1.3` umstellen?** ✅ Erledigt in PR #3.
+3. **CI-Check bei PRs einrichten?** ✅ Erledigt (PR #2, Check „Prüfungen (Mac)").
+4. **Pre-commit Hooks einrichten?** 🔄 In PR #3 (Config liegt bei, Aktivierung lokal).
+5. **Renovate mit Schutz-Config reaktivieren?** ❓ Zum Besprechen – 💡 Empfehlung: nein, vorerst aus.
+6. **Auto-Fix/Auto-Merge nutzen?** ❓ Offen – 💡 Empfehlung: später, erst wenn der Workflow sitzt.
 
 ---
 
