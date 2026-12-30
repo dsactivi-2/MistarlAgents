@@ -128,7 +128,26 @@ mistral agents deploy     # oder: uv run --env-file .env agents deploy
 Quellen: https://docs.mistral.ai/studio/agents/learn/where-it-runs/serve ·
 https://docs.mistral.ai/studio/agents/learn/where-it-runs/deploy
 
-## 8. Quellen (offiziell, Abruf 2026-12-30)
+## 8. Arbeitsworkflow: Branch → PR → Merge (festgelegt 2026-12-30)
+
+`main` auf GitHub ist per Branch Protection geschützt: keine Direkt-Pushes, keine
+Force-Pushes, kein Löschen des Branches; Pull Requests sind nötig (0 Approvals,
+d. h. eigene PRs können sofort selbst gemergt werden); die Regeln gelten auch für Admins.
+
+Bei jeder Änderung läuft dieser Flow:
+
+1. Neuer Branch anlegen (z. B. `feature/...` oder `docs/...`)
+2. Änderungen und Commit **auf dem Branch**
+3. Branch pushen und Pull Request gegen `main` öffnen
+4. Review durch den Nutzer
+5. **Merge erst nach ausdrücklicher Freigabe** des Nutzers
+
+Lokales Committen auf dem Mac bleibt davon unberührt – der Schutz gilt nur für das
+geteilte `main` auf GitHub. Der Assistent übernimmt auf Zuruf („Phase 2 starten",
+„Fix …") die Schritte 1–3 und nach Freigabe Schritt 5; gemergt wird nie ohne
+das ausdrückliche „ja" des Nutzers.
+
+## 9. Quellen (offiziell, Abruf 2026-12-30)
 
 - Quickstart: https://docs.mistral.ai/studio/agents/getting-started/quickstart
 - CLI-Referenz: https://docs.mistral.ai/studio/agents/reference/cli
