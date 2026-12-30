@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pruefungen:
+    name: Prüfungen (Mac)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: uv und Python 3.12 einrichten
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Abhängigkeiten installieren
+        run: uv sync
+
+      - name: Syntax prüfen
+        run: uv run python -m py_compile main.py
+
+      - name: Import prüfen (ohne API-Key)
+        run: uv run python -c "import main; print('Import OK – Agent:', main.agent)"
