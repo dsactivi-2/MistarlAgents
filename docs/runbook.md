@@ -1,6 +1,6 @@
 # Runbook: Betrieb des Phase-1-Agenten
 
-Stand: 2026-12-30 · Gilt für `main.py` (Chat-/Tool-Agent, lokal)
+Stand: 2026-12-30 · Gilt für `main.py` (Chat-/Tool-Agent, lokal auf dem Mac)
 
 ## 1. Voraussetzungen
 
@@ -9,7 +9,7 @@ Stand: 2026-12-30 · Gilt für `main.py` (Chat-/Tool-Agent, lokal)
   (`.env` steht in `.gitignore` und wird **niemals** committet)
 - Abhängigkeiten installieren: `uv sync`
 
-## 2. Starten
+## 2. Starten (Mac, lokal)
 
 ```bash
 # Eine Frage stellen (ein Turn, dann Ende)
@@ -25,8 +25,8 @@ uv run --env-file .env agents chat -m "Will it rain in Paris in 3 days?"
 Hinweise:
 - Nur die **Modell-Aufrufe** gehen an Mistral; Tools laufen lokal im Prozess.
 - Der Chat hält die Session-Historie; der Agent erinnert frühere Nachrichten.
-- Alternativ mit installierter Mistral CLI: `mistral agents chat` (liest den Key aus
-  Shell, `.env` oder `mistral login --api-key`).
+- Alternativ mit installierter Mistral CLI: `mistral agents chat` – laut Doku macht
+  `uv run --env-file .env agents …` dasselbe wie `mistral agents …`.
 
 ## 3. Eigenes Tool hinzufügen
 
@@ -70,14 +70,39 @@ kostenpflichtig – vor dem ersten echten Lauf kurz ankündigen.
 | CLI findet den Agenten nicht | Modul-Attribut muss `agent` heißen und in `main.py` liegen |
 | Tool wird nicht aufgerufen | Docstring/Typhinweise des Tools prüfen; Frage präziser stellen |
 
-## 6. Ausblick Phase 4 (nur nach gesonderter Freigabe, kostenpflichtig)
+## 6. Betriebsumgebungen ab Phase 4 (kostenpflichtig, nur nach gesonderter Freigabe)
 
-- `agents serve` (self-hosted Worker) und `agents deploy` (Mistral-managed) brauchen:
-  Agenten mit explizitem `name=`, `MISTRAL_API_KEY` mit Workspace-Rolle mit
-  Workflows-Zugriff; `deploy` zusätzlich GitHub-Repo + GitHub-Connector in Studio und
-  ein Dockerfile (die CLI bietet an, eines zu erzeugen).
-- Quellen: https://docs.mistral.ai/studio/agents/learn/where-it-runs/serve ·
-  https://docs.mistral.ai/studio/agents/learn/where-it-runs/deploy
+Verteilung gemäß `plan.md` Abschnitt 4 (Console / Mac / VPS).
+
+**VPS (self-hosted, `agents serve`):**
+```bash
+# Auf dem VPS, im Projektverzeichnis:
+uv run --env-file .env agents serve
+```
+- Startet einen langlaufenden Worker; Tools laufen auf dem VPS, Sessions speichert Mistral.
+- Voraussetzung: Agent mit `name=`, `MISTRAL_API_KEY` mit Workspace-Rolle mit
+  Workflows-Zugriff.
+- **Offen:** VPS-Spezifikationen (OS, Docker, Ressourcen) sind noch unbekannt und
+  vor Phase 4 zu klären.
+
+**Mistral Console (Managed Agents, `agents deploy`):**
+```bash
+# Lokal: committen und pushen, dann:
+mistral agents deploy     # oder: uv run --env-file .env agents deploy
+```
+- Mistral baut aus dem gepushten Git-Stand (Dockerfile; die CLI bietet an, eines zu
+  erzeugen) und hostet den Agenten. Verwaltung: https://console.mistral.ai/managed-agents
+- Voraussetzungen: GitHub-Repo + verbundener GitHub-Connector in Mistral Studio,
+  Workspace-Rolle mit Workflows-Zugriff; für `MistralSandbox` zusätzlich `cloud_user`.
+
+**GitHub Actions (PR-Review-Agent, offizielles Muster):**
+- Code nach `.github/scripts/pr_reviewer.py`, Workflows nach `.github/workflows/`,
+  `MISTRAL_API_KEY` als Repo-Secret (`gh secret set MISTRAL_API_KEY`).
+- Läuft auf GitHub-Runnern; read-only Token, PR-Testcode ohne Secrets.
+- Vorlage: https://docs.mistral.ai/studio/agents/examples/pr-reviewer
+
+Quellen: https://docs.mistral.ai/studio/agents/learn/where-it-runs/serve ·
+https://docs.mistral.ai/studio/agents/learn/where-it-runs/deploy
 
 ## 7. Quellen (offiziell, Abruf 2026-12-30)
 
