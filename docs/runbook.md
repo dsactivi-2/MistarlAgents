@@ -70,7 +70,26 @@ kostenpflichtig – vor dem ersten echten Lauf kurz ankündigen.
 | CLI findet den Agenten nicht | Modul-Attribut muss `agent` heißen und in `main.py` liegen |
 | Tool wird nicht aufgerufen | Docstring/Typhinweise des Tools prüfen; Frage präziser stellen |
 
-## 6. Betriebsumgebungen ab Phase 4 (kostenpflichtig, nur nach gesonderter Freigabe)
+## 6. Scaffold-Skript und Langfuse (geplant für Phase 2, noch nicht vorhanden)
+
+**Bootstrap-Skript** (Abhängigkeits-Check + Installation nach Bestätigung):
+```bash
+uv run python scripts/bootstrap.py          # Dry-Run: prüft nur, installiert nichts
+uv run python scripts/bootstrap.py --yes    # installiert Fehlendes nach Bestätigung
+```
+- Prüft Python ≥ 3.12, uv und installierte Pakete gegen die Soll-Liste; idempotent.
+
+**Langfuse-Anbindung** (Telemetrie, entschieden 2026-12-30):
+```bash
+# in .env (niemals committen):
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_HOST=https://cloud.langfuse.com   # oder eigene Self-hosted-URL
+```
+- Langfuse Cloud (kostenloser Einstieg) oder self-hosted; Details bei Umsetzung in
+  Phase 2 gegen die aktuelle Langfuse-Doku prüfen (https://langfuse.com/docs).
+
+## 7. Betriebsumgebungen ab Phase 4 (kostenpflichtig, nur nach gesonderter Freigabe)
 
 Verteilung gemäß `plan.md` Abschnitt 4 (Console / Mac / VPS).
 
@@ -104,9 +123,11 @@ mistral agents deploy     # oder: uv run --env-file .env agents deploy
 Quellen: https://docs.mistral.ai/studio/agents/learn/where-it-runs/serve ·
 https://docs.mistral.ai/studio/agents/learn/where-it-runs/deploy
 
-## 7. Quellen (offiziell, Abruf 2026-12-30)
+## 8. Quellen (offiziell, Abruf 2026-12-30)
 
 - Quickstart: https://docs.mistral.ai/studio/agents/getting-started/quickstart
 - CLI-Referenz: https://docs.mistral.ai/studio/agents/reference/cli
 - Tools: https://docs.mistral.ai/studio/agents/learn/agent/tools
 - Testing: https://docs.mistral.ai/studio/agents/reference/testing
+- Observability-Integrationen: https://docs.mistral.ai/resources/observability-integrations
+- Langfuse-Doku: https://langfuse.com/docs

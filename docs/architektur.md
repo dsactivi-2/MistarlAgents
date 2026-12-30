@@ -32,13 +32,17 @@ Git-Branch `main`. `pyproject.toml` erfordert `mistralai-agents>=1.1.0rc11`.
 ```
 main.py                 # Entrypoint: lädt die aktive Agenten-Definition (`agent`)
 agents/                 # ein Modul pro Agenten-Typ (coding, review, research, ...)
-config/                 # pro Repo: Instructions/Tools/Rechte als Konfiguration
+config/                 # pro Repo/Agent: ausfüllbare Konfiguration (Instructions, Tools, Rechte)
+scripts/bootstrap.py    # Voraussetzungen- und Abhängigkeits-Check, Installation nach Bestätigung
 docs/                   # plan.md, architektur.md, runbook.md
 ```
 
 Pro-Repo-Varianten werden über `config/` abgebildet (gleiche Codebasis, andere
-Konfiguration) – keine duplizierten Projekte. Das Modul `agents/` und `config/`
-werden erst in Phase 2 angelegt, wenn die ersten lokalen Agenten dazukommen.
+Konfiguration) – keine duplizierten Projekte. `agents/`, `config/` und
+`scripts/bootstrap.py` werden in Phase 2 angelegt. Das Bootstrap-Skript prüft
+Voraussetzungen (Python ≥ 3.12, uv) und installierte Pakete gegen eine Soll-Liste,
+installiert Fehlendes aber nur nach ausdrücklicher Bestätigung (Dry-Run als Standard)
+und ist idempotent wiederholbar.
 
 ## 4. Sicherheitsprinzipien (verbindlich ab Phase 2/4)
 
@@ -90,3 +94,18 @@ https://docs.mistral.ai/studio/agents/learn/where-it-runs ·
 https://docs.mistral.ai/studio/agents/learn/where-it-runs/serve ·
 https://docs.mistral.ai/studio/agents/learn/where-it-runs/deploy ·
 https://docs.mistral.ai/studio/agents/examples/pr-reviewer
+
+## 7. Telemetrie: Langfuse (entschieden 2026-12-30)
+
+- **Begründung:** Mistral-eigene Studio-Traces (OpenTelemetry) sind laut Doku in Public
+  Preview und **nur für Enterprise-Tier-Organisationen** verfügbar (30 Tage Retention);
+  für dieses Projekt daher Langfuse als Telemetrie-Backend.
+- **Technik:** Langfuse ist OpenTelemetry-nativ (Python-SDK); das Paket
+  `mistralai-otel-observability` (0.6.1) ist bereits installiert und liefert die
+  Trace-Grundlage der SDK.
+- **Betrieb:** Langfuse Cloud (kostenloser Einstieg) oder self-hosted; Zugangsdaten
+  (`LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, Host) gehören in `.env`, niemals ins Git.
+- **Was getracet wird** (Empfehlung aus der Mistral-Doku): Modell-Inputs/Outputs,
+  Tool-Calls, Latenz, Token-Verbrauch, Fehler – pro Agent und Turn.
+- **Quellen (Abruf 2026-12-30):** https://docs.mistral.ai/studio/observability ·
+  https://docs.mistral.ai/resources/observability-integrations · https://langfuse.com/docs
